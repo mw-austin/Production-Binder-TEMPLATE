@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Production Binder — Marketwake</title>
+<style>
+  /* ===== Marketwake Brand Fonts ===== */
+  @font-face {
+    font-family: 'Victor Serif';
+    src: url('assets/fonts/VictorSerif-30Light.woff2') format('woff2');
+    font-weight: 300; font-style: normal; font-display: swap;
+  }
+  @font-face {
+    font-family: 'Victor Serif';
+    src: url('assets/fonts/VictorSerif-40Regular.woff2') format('woff2');
+    font-weight: 400; font-style: normal; font-display: swap;
+  }
+  @font-face {
+    font-family: 'Victor Serif';
+    src: url('assets/fonts/VictorSerif-45RegularItalic.woff2') format('woff2');
+    font-weight: 400; font-style: italic; font-display: swap;
+  }
+  @font-face {
+    font-family: 'Victor Serif';
+    src: url('assets/fonts/VictorSerif-50Medium.woff2') format('woff2');
+    font-weight: 500; font-style: normal; font-display: swap;
+  }
+  @font-face {
+    font-family: 'Victor Serif';
+    src: url('assets/fonts/VictorSerif-60Semibold.woff2') format('woff2');
+    font-weight: 600; font-style: normal; font-display: swap;
+  }
+  @font-face {
+    font-family: 'Inter Tight';
+    src: url('assets/fonts/InterTight-VariableFont_wght.ttf') format('truetype-variations'),
+         url('assets/fonts/InterTight-VariableFont_wght.ttf') format('truetype');
+    font-weight: 100 900; font-style: normal; font-display: swap;
+  }
+  @font-face {
+    font-family: 'Space Grotesk';
+    src: url('assets/fonts/SpaceGrotesk-VariableFont_wght.ttf') format('truetype-variations'),
+         url('assets/fonts/SpaceGrotesk-VariableFont_wght.ttf') format('truetype');
+    font-weight: 300 700; font-style: normal; font-display: swap;
+  }
+
+  /* ===== Marketwake Brand Tokens ===== */
+  :root {
+    /* Primary palette */
+    --mw-off-white: #F0F1F2;
+    --mw-black: #0C0C0C;
+    --mw-neon-yellow: #EEFF25;
+    /* Secondary palette */
+    --mw-neon-green: #CEFF58;
+    --mw-muted-green: #B4C6BB;
+    --mw-beige: #EAE8E1;
+    --mw-blue: #0038FF;
+    --mw-white: #F9F9F9;
+    --mw-orange: #FF5E30;
+
+    /* Theme assignments */
+    --bg: var(--mw-off-white);
+    --bg-alt: var(--mw-beige);
+    --ink: var(--mw-black);
+    --ink-soft: rgba(12,12,12,0.62);
+    --ink-line: rgba(12,12,12,0.14);
+    --accent: var(--mw-neon-yellow);
+
+    /* Type families */
+    --serif: 'Victor Serif', 'Times New Roman', Georgia, serif;
+    --sans: 'Inter Tight', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif;
+    --mono: 'Space Grotesk', 'IBM Plex Mono', ui-monospace, monospace;
+  }
+
+  /* ===== Base ===== */
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: var(--sans);
+    font-weight: 300;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.5;
+    font-size: 16px;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  a { color: inherit; text-decoration: none; }
+  img { max-width: 100%; display: block; }
+
+  /* Pre-header — Space Grotesk Medium ALL CAPS */
+  .preheader {
+    font-family: var(--mono);
+    font-weight: 500;
+    font-size: 12px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--ink);
+  }
+
+  /* Body large */
+  .lede {
+    font-family: var(--sans);
+    font-weight: 300;
+    font-size: 1.125rem;
+    line-height: 1.55;
+    color: var(--ink-soft);
+    max-width: 64ch;
+  }
+
+  /* ===== Page header (matches brand guide pattern) ===== */
+  .page-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: var(--bg);
+    padding: 22px 48px 14px;
+    border-bottom: 1px solid var(--ink-line);
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 32px;
+  }
+  .page-header .logo {
+    height: 22px;
+    width: auto;
+  }
+  .page-header nav {
+    display: flex;
+    justify-content: center;
+    gap: 28px;
+    flex-wrap: wrap;
+  }
+  .page-header nav a {
+    font-family: var(--mono);
+    font-weight: 500;
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    transition: color 0.15s;
+  }
+  .page-header nav a:hover { color: var(--ink); }
+  .page-header .meta {
+    font-family: var(--mono);
+    font-weight: 500;
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+
+  /* ===== Hero / Cover (mirrors brand guide cover) ===== */
+  .cover {
+    position: relative;
+    min-height: calc(100vh - 60px);
+    padding: 64px 48px 48px;
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    overflow: hidden;
+  }
+  .cover .cover-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    z-index: 2;
+    position: relative;
+  }
+  .cover .cover-top .left {
+    display: flex; align-items: center; gap: 8px;
+    font-family: var(--mono);
+    font-weight: 500;
+    font-size: 12px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+  }
+  .cover .cover-top .left::before {
+    content: '';
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--ink);
+  }
+  .cover .cover-top .right {
+    text-align: right;
+    font-family: var(--serif);
+    font-weight: 300;
+    font-size: clamp(1.4rem, 2.4vw, 2.2rem);
+    line-height: 1.1;
+  }
+  .cover .cover-title {
+    align-self: end;
+    z-index: 2;
+    position: relative;
+  }
+  .cover h1 {
+    font-family: var(--serif);
+    font-weight: 600;
+    font-size: clamp(4rem, 13vw, 11rem);
+    line-height: 0.95;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+  .cover .cover-bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-top: 24px;
+    z-index: 2;
+    position: relative;
+    font-family: var(--mono);
+    font-weight: 500;
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+  .cover .cover-bottom .center { display: flex; align-items: center; gap: 10px; }
+  .cover .cover-bottom .center::before,
+  .cover .cover-bottom .center::after {
+    content: ''; width: 6px; height: 6px; background: var(--ink-soft); display: inline-block;
+  }
+  .cover .cover-bottom .center::before { border-radius: 0; }
+  .cover .cover-bottom .center::after { border-radius: 50%; }
+
+  /* ===== Section ===== */
+  section.binder {
+    padding: 120px 48px 96px;
+    border-top: 1px solid var(--ink-line);
+    max-width: 1440px;
+    margin: 0 auto;
+    width: 100%;
+  }
+  section.binder .section-head {
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    gap: 64px;
+    margin-bottom: 64px;
+    align-items: start;
+  }
+  section.binder .section-num {
+    font-family: var(--mono);
+    font-weight: 500;
+    font-size: 12px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    padding-top: 18px;
+    border-top: 1px solid var(--ink);
+    width: 48px;
+  }
+  section.binder h2 {
+    font-family: var(--serif);
+    font-weight: 300;
+    font-size: clamp(3rem, 6vw, 5.5rem);
+    line-height: 0.98;
+    letter-spacing: -0.015em;
+    margin-bottom: 24px;
+  }
+  section.binder h2 em {
+    font-style: italic;
+    font-weight: 300;
+  }
+  section.binder h3 {
+    font-family: var(--serif);
+    font-weight: 400;
+    font-size: 1.6rem;
+    line-height: 1.15;
+    margin-bottom: 8px;
+  }
+  section.binder h4 {
+    font-family: var(--sans);
+    font-weight: 600;
+    font-size: 1.05rem;
+    margin-bottom: 6px;
+    letter-spacing: -0.005em;
+  }
+  section.binder p { color: var(--ink); font-weight: 300; }
+  section.binder p + p { margin-top: 1em; }
+
+  @media (max-width: 800px) {
+    section.binder { padding: 80px 24px 64px; }
+    section.binder .section-head { grid-template-columns: 1fr; gap: 24px; }
+  }
+
+  /* ===== Hero video (Overview) ===== */
+  .hero-video {
+    margin: 0 0 56px;
+    width: 100%;
+    background: var(--mw-black);
+    overflow: hidden;
+    border: 1px solid var(--ink-line);
+  }
+  .hero-video video {
+    width: 100%;
+    height: auto;
+    display: block;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+  }
+
+  /* ===== Card grid ===== */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 24px;
+  }
+  .card {
+    background: var(--mw-white);
+    border: 1px solid var(--ink-line);
+    overflow: hidden;
+    transition: transform 0.25s ease, border-color 0.25s ease;
+  }
+  .card:hover {
+    transform: translateY(-3px);
+    border-color: var(--ink);
+  }
+  .card .thumb {
+    aspect-ratio: 4/3;
+    background:
+      repeating-linear-gradient(45deg, transparent 0 14px, rgba(12,12,12,0.04) 14px 15px),
+      var(--mw-beige);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--ink-soft);
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+  }
+  .card .body { padding: 18px 20px 20px; }
+  .card .meta {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    margin-top: 4px;
+  }
+
+  /* ===== Two column overview ===== */
+  .two-col {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 64px;
+    align-items: start;
+  }
+  @media (max-width: 800px) { .two-col { grid-template-columns: 1fr; gap: 32px; } }
+  .key-details dl {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: 20px;
+    row-gap: 14px;
+    font-size: 0.95rem;
+  }
+  .key-details dt {
+    font-family: var(--mono);
+    font-weight: 500;
+    font-size: 11px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    padding-top: 3px;
+  }
+  .key-details dd { color: var(--ink); }
+
+  /* ===== Big editorial pull quote ===== */
+  .pull {
+    margin: 64px 0 0;
+    padding: 56px 0 0;
+    border-top: 1px solid var(--ink);
+    font-family: var(--serif);
+    font-style: italic;
+    font-weight: 300;
+    font-size: clamp(2rem, 4.5vw, 3.4rem);
+    line-height: 1.1;
+    max-width: 22ch;
+  }
+
+  /* ===== Contacts ===== */
+  .contacts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 0;
+    border-top: 1px solid var(--ink);
+  }
+  .contact {
+    padding: 28px 24px;
+    border-bottom: 1px solid var(--ink-line);
+    border-right: 1px solid var(--ink-line);
+  }
+  .contact:last-child { border-right: none; }
+  .contact .role {
+    font-family: var(--mono);
+    font-weight: 500;
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    margin-bottom: 12px;
+  }
+  .contact .name {
+    font-family: var(--serif);
+    font-weight: 400;
+    font-size: 1.4rem;
+    line-height: 1.1;
+    margin-bottom: 8px;
+  }
+  .contact a {
+    font-family: var(--sans);
+    font-size: 0.92rem;
+    color: var(--ink);
+    border-bottom: 1px solid var(--ink-line);
+    word-break: break-all;
+  }
+  .contact a:hover { border-color: var(--ink); }
+
+  /* ===== Links & Downloads ===== */
+  .links-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 0;
+    border-top: 1px solid var(--ink);
+  }
+  .link-item {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    padding: 28px 24px;
+    border-bottom: 1px solid var(--ink-line);
+    border-right: 1px solid var(--ink-line);
+    transition: background 0.2s;
+    color: var(--ink);
+  }
+  .link-item:last-child { border-right: none; }
+  .link-item:hover { background: var(--mw-beige); }
+  .link-item .icon {
+    width: 52px;
+    height: 52px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--serif);
+    font-weight: 600;
+    font-size: 1.6rem;
+    flex-shrink: 0;
+    color: var(--ink);
+  }
+  .link-item .icon.figma { background: var(--mw-orange); color: var(--mw-white); }
+  .link-item .icon.sheets { background: var(--mw-neon-green); }
+  .link-item .icon.asana { background: var(--mw-blue); color: var(--mw-white); }
+  .link-item .text-wrap .label {
+    font-family: var(--serif);
+    font-weight: 400;
+    font-size: 1.3rem;
+    line-height: 1.1;
+    margin-bottom: 4px;
+  }
+  .link-item .text-wrap .url {
+    font-family: var(--mono);
+    font-weight: 500;
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+  .link-item .arrow {
+    margin-left: auto;
+    font-family: var(--serif);
+    font-size: 1.4rem;
+    color: var(--ink-soft);
+    transition: transform 0.2s, color 0.2s;
+  }
+  .link-item:hover .arrow { transform: translateX(4px); color: var(--ink); }
+
+  /* ===== Footer (matches brand guide footer pattern) ===== */
+  footer.page-footer {
+    border-top: 1px solid var(--ink-line);
+    padding: 22px 48px;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 24px;
+    font-family: var(--mono);
+    font-weight: 500;
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+  footer.page-footer .center {
+    display: flex; align-items: center; gap: 10px;
+    justify-content: center;
+  }
+  footer.page-footer .center .square,
+  footer.page-footer .center .dot {
+    width: 7px; height: 7px; background: var(--ink-soft); display: inline-block;
+  }
+  footer.page-footer .center .dot { border-radius: 50%; }
+  footer.page-footer .right { text-align: right; }
+  @media (max-width: 700px) {
+    footer.page-footer { grid-template-columns: 1fr; text-align: left; }
+    footer.page-footer .center, footer.page-footer .right { justify-content: flex-start; text-align: left; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== Sticky page header ===== -->
+<header class="page-header">
+  <a href="#top"><img src="assets/logos/MTWK_PrimaryLogo_Black.png" alt="Marketwake" class="logo"></a>
+  <nav>
+    <a href="#overview">Overview</a>
+    <a href="#contacts">Contacts</a>
+    <a href="#links">Links</a>
+    <a href="#creative">Creative</a>
+    <a href="#inspiration">Inspiration</a>
+    <a href="#art">Art Direction</a>
+    <a href="#scenes">Scenes</a>
+    <a href="#talent">Talent</a>
+    <a href="#wardrobe">Wardrobe</a>
+    <a href="#location">Location</a>
+    <a href="#shots">Shots</a>
+  </nav>
+  <div class="meta">Production Binder</div>
+</header>
+
+<!-- ===== Cover ===== -->
+<section class="cover" id="top">
+  <div class="cover-top">
+    <div class="left">2025 — Production Binder</div>
+    <div class="right">[Project Name]<br>[Subtitle / Tagline]</div>
+  </div>
+  <div class="cover-title">
+    <h1>Marketwake</h1>
+  </div>
+  <div class="cover-bottom">
+    <div class="left">Marketwake.com</div>
+    <div class="center">Left-Brain Strategy &nbsp; Right-Brain Creativity</div>
+    <div class="right">Last Updated: 04/2026</div>
+  </div>
+</section>
+
+<!-- ===== 01 Overview ===== -->
+<section class="binder" id="overview">
+  <div class="section-head">
+    <div>
+      <div class="section-num">01</div>
+    </div>
+    <div>
+      <div class="preheader" style="margin-bottom:18px;">A peek at what's to come</div>
+      <h2>Overview</h2>
+      <p class="lede">High-level summary of the project: client, format, deliverables, run time, target audience, and the guiding north-star idea every department should keep in mind.</p>
+    </div>
+  </div>
+  <div class="two-col">
+    <div>
+      <h3>The Pitch</h3>
+      <p>Replace this placeholder with the project's logline and treatment summary. Keep it short, evocative, and grounded in what the audience will feel.</p>
+      <p>Two or three paragraphs is plenty — this is the section everyone returns to when they need to remember why we're making the thing in the first place.</p>
+      <blockquote class="pull">A short, <em>aspirational</em> line that captures the project's heart.</blockquote>
+    </div>
+    <div class="key-details">
+      <h4 style="margin-bottom:18px;">Key Details</h4>
+      <dl>
+        <dt>Client</dt><dd>[Client Name]</dd>
+        <dt>Format</dt><dd>[:30 + :60 + cutdowns]</dd>
+        <dt>Shoot</dt><dd>[Dates]</dd>
+        <dt>Location</dt><dd>[City / Region]</dd>
+        <dt>Delivery</dt><dd>[Date]</dd>
+        <dt>Lead</dt><dd>[Producer]</dd>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 02 Contacts ===== -->
+<section class="binder" id="contacts">
+  <div class="section-head">
+    <div><div class="section-num">02</div></div>
+    <div>
+      <div class="preheader" style="margin-bottom:18px;">Get in touch</div>
+      <h2>Contacts</h2>
+      <p class="lede">Key crew and on-set leads.</p>
+    </div>
+  </div>
+  <div class="contacts">
+    <div class="contact">
+      <div class="role">Project Manager</div>
+      <div class="name">[Name]</div>
+      <a href="mailto:name@marketwake.com">name@marketwake.com</a>
+    </div>
+    <div class="contact">
+      <div class="role">Creative Lead</div>
+      <div class="name">[Name]</div>
+      <a href="mailto:name@marketwake.com">name@marketwake.com</a>
+    </div>
+    <div class="contact">
+      <div class="role">Strategist</div>
+      <div class="name">[Name]</div>
+      <a href="mailto:name@marketwake.com">name@marketwake.com</a>
+    </div>
+    <div class="contact">
+      <div class="role">Media Producer</div>
+      <div class="name">[Name]</div>
+      <a href="mailto:name@marketwake.com">name@marketwake.com</a>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 03 Links & Downloads ===== -->
+<section class="binder" id="links">
+  <div class="section-head">
+    <div><div class="section-num">03</div></div>
+    <div>
+      <div class="preheader" style="margin-bottom:18px;">External resources</div>
+      <h2>Links &amp; <em>Downloads</em></h2>
+      <p class="lede">Tools and shared documents for this production.</p>
+    </div>
+  </div>
+  <div class="links-list">
+    <a class="link-item" href="https://www.figma.com" target="_blank" rel="noopener">
+      <div class="icon figma">F</div>
+      <div class="text-wrap">
+        <div class="label">Figma</div>
+        <div class="url">figma.com</div>
+      </div>
+      <div class="arrow">→</div>
+    </a>
+    <a class="link-item" href="https://www.google.com/sheets/about/" target="_blank" rel="noopener">
+      <div class="icon sheets">S</div>
+      <div class="text-wrap">
+        <div class="label">Google Sheets</div>
+        <div class="url">google.com/sheets</div>
+      </div>
+      <div class="arrow">→</div>
+    </a>
+    <a class="link-item" href="https://asana.com" target="_blank" rel="noopener">
+      <div class="icon asana">A</div>
+      <div class="text-wrap">
+        <div class="label">Asana</div>
+        <div class="url">asana.com</div>
+      </div>
+      <div class="arrow">→</div>
+    </a>
+  </div>
+</section>
+
+<!-- ===== 04 Creative Approach ===== -->
+<section class="binder" id="creative">
+  <div class="section-head">
+    <div><div class="section-num">04</div></div>
+    <div>
+      <div class="preheader" style="margin-bottom:18px;">Director's POV</div>
+      <h2>Creative <em>Approach</em></h2>
+      <p class="lede">The director's point of view, the tone, and the throughline guiding every choice on set.</p>
+    </div>
+  </div>
+  <div style="max-width:64ch;">
+    <p>Replace this paragraph with the director's statement — the why of the project, the emotional core, and how every department is contributing to it.</p>
+    <p>Keep this section opinionated. It should feel like a voice, not a brief.</p>
+  </div>
+</section>
+
+<!-- ===== 05 Inspiration ===== -->
+<section class="binder" id="inspiration">
+  <div class="section-head">
+    <div><div class="section-num">05</div></div>
+    <div>
+      <div class="preheader" style="margin-bottom:18px;">References &amp; tone</div>
+      <h2>Inspiration</h2>
+      <p class="lede">The visual touchstones — films, photography, color, motion — that anchor the look and feel.</p>
+    </div>
+  </div>
+  <div class="grid">
+    <div class="card"><div class="thumb">Reference 01</div><div class="body"><h4>Reference Title</h4><div class="meta">Director · Source</div></div></div>
+    <div class="card"><div class="thumb">Reference 02</div><div class="body"><h4>Reference Title</h4><div class="meta">Director · Source</div></div></div>
+    <div class="card"><div class="thumb">Reference 03</div><div class="body"><h4>Reference Title</h4><div class="meta">Director · Source</div></div></div>
+    <div class="card"><div class="thumb">Reference 04</div><div class="body"><h4>Reference Title</h4><div class="meta">Director · Source</div></div></div>
+  </div>
+</section>
+
+<!-- ===== 06 Art Direction ===== -->
+<section class="binder" id="art">
+  <div class="section-head">
+    <div><div class="section-num">06</div></div>
+    <div>
+      <div class="preheader" style="margin-bottom:18px;">Color, texture, props</div>
+      <h2>Art <em>Direction</em></h2>
+      <p class="lede">Color, texture, props, set dressing, and graphic language.</p>
+    </div>
+  </div>
+  <div class="grid">
+    <div class="card"><div class="thumb" style="background: linear-gradient(135deg, var(--mw-neon-yellow) 0 33%, var(--mw-neon-green) 33% 66%, var(--mw-blue) 66%);"></div><div class="body"><h4>Color Palette</h4><div class="meta">Primary tones</div></div></div>
+    <div class="card"><div class="thumb">Texture</div><div class="body"><h4>Textures</h4><div class="meta">Materials &amp; surfaces</div></div></div>
+    <div class="card"><div class="thumb">Props</div><div class="body"><h4>Hero Props</h4><div class="meta">Key objects</div></div></div>
+  </div>
+</section>
+
+<!-- ===== 07 Scene Breakdowns ===== -->
+<section class="binder" id="scenes">
+  <div class="section-head">
+    <div><div class="section-num">07</div></div>
+    <div>
+      <div class="preheader" style="margin-bottom:18px;">Scene by scene</div>
+      <h2>Scene <em>Breakdowns</em></h2>
+      <p class="lede">Scene-by-scene treatment, talent involved, location, and timing.</p>
+    </div>
+  </div>
+  <div class="grid">
+    <div class="card"><div class="thumb">Scene 1</div><div class="body"><h4>Scene Title</h4><div class="meta">Location · Talent</div></div></div>
+    <div class="card"><div class="thumb">Scene 2</div><div class="body"><h4>Scene Title</h4><div class="meta">Location · Talent</div></div></div>
+    <div class="card"><div class="thumb">Scene 3</div><div class="body"><h4>Scene Title</h4><div class="meta">Location · Talent</div></div></div>
+  </div>
+</section>
+
+<!-- ===== 08 Talent ===== -->
+<section class="binder" id="talent">
+  <div class="section-head">
+    <div><div class="section-num">08</div></div>
+    <div>
+      <div class="preheader" style="margin-bottom:18px;">Cast</div>
+      <h2>Selected <em>Talent</em></h2>
+      <p class="lede">Cast list with headshots, role notes, and pairings.</p>
+    </div>
+  </div>
+  <div class="grid">
+    <div class="card"><div class="thumb">Headshot</div><div class="body"><h4>Talent Name</h4><div class="meta">Role · Character</div></div></div>
+    <div class="card"><div class="thumb">Headshot</div><div class="body"><h4>Talent Name</h4><div class="meta">Role · Character</div></div></div>
+    <div class="card"><div class="thumb">Headshot</div><div class="body"><h4>Talent Name</h4><div class="meta">Role · Character</div></div></div>
+    <div class="card"><div class="thumb">Headshot</div><div class="body"><h4>Talent Name</h4><div class="meta">Role · Character</div></div></div>
+  </div>
+  <h3 style="margin-top:80px;">Talent Pairings</h3>
+  <p class="lede" style="margin-top:8px;">Notes on which talent appear together in which scenes.</p>
+</section>
+
+<!-- ===== 09 Wardrobe ===== -->
+<section class="binder" id="wardrobe">
+  <div class="section-head">
+    <div><div class="section-num">09</div></div>
+    <div>
+      <div class="preheader" style="margin-bottom:18px;">Costume direction</div>
+      <h2>Wardrobe</h2>
+      <p class="lede">Wardrobe direction by character and by scene.</p>
+    </div>
+  </div>
+  <div class="grid">
+    <div class="card"><div class="thumb">Look 01</div><div class="body"><h4>Look Title</h4><div class="meta">Character · Scene</div></div></div>
+    <div class="card"><div class="thumb">Look 02</div><div class="body"><h4>Look Title</h4><div class="meta">Character · Scene</div></div></div>
+    <div class="card"><div class="thumb">Look 03</div><div class="body"><h4>Look Title</h4><div class="meta">Character · Scene</div></div></div>
+  </div>
+</section>
+
+<!-- ===== 10 Location ===== -->
+<section class="binder" id="location">
+  <div class="section-head">
+    <div><div class="section-num">10</div></div>
+    <div>
+      <div class="preheader" style="margin-bottom:18px;">Where we shoot</div>
+      <h2>Location</h2>
+      <p class="lede">Location stills, layouts, and notes for each environment.</p>
+    </div>
+  </div>
+  <div class="grid">
+    <div class="card"><div class="thumb">Location 01</div><div class="body"><h4>Location Name</h4><div class="meta">Address · Notes</div></div></div>
+    <div class="card"><div class="thumb">Location 02</div><div class="body"><h4>Location Name</h4><div class="meta">Address · Notes</div></div></div>
+    <div class="card"><div class="thumb">Location 03</div><div class="body"><h4>Location Name</h4><div class="meta">Address · Notes</div></div></div>
+  </div>
+</section>
+
+<!-- ===== 11 Shot list ===== -->
+<section class="binder" id="shots">
+  <div class="section-head">
+    <div><div class="section-num">11</div></div>
+    <div>
+      <div class="preheader" style="margin-bottom:18px;">Coverage</div>
+      <h2>Shots</h2>
+      <p class="lede">Shot framing, lens, movement, and reference frames.</p>
+    </div>
+  </div>
+  <div class="grid">
+    <div class="card"><div class="thumb">Shot 01</div><div class="body"><h4>Shot Description</h4><div class="meta">Lens · Movement</div></div></div>
+    <div class="card"><div class="thumb">Shot 02</div><div class="body"><h4>Shot Description</h4><div class="meta">Lens · Movement</div></div></div>
+    <div class="card"><div class="thumb">Shot 03</div><div class="body"><h4>Shot Description</h4><div class="meta">Lens · Movement</div></div></div>
+    <div class="card"><div class="thumb">Shot 04</div><div class="body"><h4>Shot Description</h4><div class="meta">Lens · Movement</div></div></div>
+  </div>
+</section>
+
+<!-- ===== Footer (matches brand guide footer) ===== -->
+<footer class="page-footer">
+  <div class="left">Marketwake.com</div>
+  <div class="center">
+    Left-Brain Strategy
+    <span class="square"></span>
+    <span class="dot"></span>
+    Right-Brain Creativity
+  </div>
+  <div class="right">© 2025 — Production Binder</div>
+</footer>
+
+</body>
+</html>
